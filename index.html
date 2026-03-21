@@ -1,1 +1,96 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>日本の妖怪図鑑インタラクティブサイト</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>👺 妖怪図鑑 日本の妖怪図鑑インタラクティブサイト</h1><p class="sub">yokai-zukan</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>妖怪図鑑</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f0f1a;color:#e2e8f0;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a0a2e,#2d1b4e);padding:1rem;text-align:center;border-bottom:2px solid rgba(168,85,247,.2)}
+h1{font-size:1.6rem;color:#c084fc;text-shadow:0 0 20px rgba(192,132,252,.3)}
+.subtitle{font-size:.75rem;color:#94a3b8;margin-top:.3rem}
+.tabs{display:flex;overflow-x:auto;gap:.3rem;padding:.5rem 1rem;background:rgba(0,0,0,.2)}
+.tab{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#94a3b8;padding:.4rem .8rem;border-radius:20px;cursor:pointer;font-size:.75rem;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.tab.active{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border-color:transparent}
+.collection-bar{padding:.5rem 1rem;font-size:.7rem;color:#94a3b8;display:flex;justify-content:space-between;align-items:center}
+.progress{background:rgba(255,255,255,.1);height:6px;border-radius:3px;flex:1;margin-left:.5rem;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc);border-radius:3px;transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem;padding:1rem}
+.yokai-card{background:rgba(255,255,255,.04);border:1px solid rgba(168,85,247,.1);border-radius:14px;padding:.8rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.yokai-card:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(168,85,247,.15);border-color:rgba(168,85,247,.3)}
+.yokai-card.locked{opacity:.4;filter:grayscale(.8)}
+.yokai-card .emoji{font-size:2.5rem;text-align:center;margin:.3rem 0;filter:drop-shadow(0 2px 8px rgba(168,85,247,.3))}
+.yokai-card .name{font-size:.85rem;font-weight:bold;text-align:center;color:#c084fc}
+.yokai-card .type{font-size:.6rem;text-align:center;color:#94a3b8;margin-top:.2rem}
+.yokai-card .rarity{position:absolute;top:.4rem;right:.4rem;font-size:.6rem;padding:.1rem .4rem;border-radius:8px;font-weight:bold}
+.r-common{background:rgba(148,163,184,.2);color:#94a3b8}.r-uncommon{background:rgba(34,197,94,.2);color:#22c55e}
+.r-rare{background:rgba(59,130,246,.2);color:#3b82f6}.r-legendary{background:rgba(245,158,11,.2);color:#f59e0b}
+.detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10;display:flex;align-items:center;justify-content:center;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.detail-card{background:linear-gradient(135deg,#1a0a2e,#2d1b4e);border:1px solid rgba(168,85,247,.3);border-radius:20px;padding:1.5rem;max-width:360px;width:90%;animation:scaleIn .3s;position:relative}
+@keyframes scaleIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.detail-card .close{position:absolute;top:.8rem;right:.8rem;background:rgba(255,255,255,.1);border:none;color:#e2e8f0;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem}
+.detail-card .emoji{font-size:4rem;text-align:center;margin:.5rem 0}
+.detail-card h2{text-align:center;color:#c084fc;font-size:1.2rem}
+.detail-card .romaji{text-align:center;font-size:.7rem;color:#94a3b8;margin-bottom:.5rem}
+.detail-card .desc{font-size:.8rem;line-height:1.7;color:#cbd5e1;margin:.8rem 0;padding:.8rem;background:rgba(0,0,0,.2);border-radius:10px}
+.detail-card .meta{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+.meta-tag{background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.15);padding:.2rem .6rem;border-radius:12px;font-size:.7rem;color:#c084fc}
+.collect-btn{display:block;width:100%;margin-top:.8rem;background:linear-gradient(135deg,#7c3aed,#a855f7);border:none;color:#fff;padding:.5rem;border-radius:10px;cursor:pointer;font-weight:bold;font-size:.85rem;transition:all .2s}
+.collect-btn:hover{transform:scale(1.02)}
+.collect-btn.collected{background:rgba(34,197,94,.2);color:#22c55e;cursor:default}
+.search{padding:.5rem 1rem}
+.search input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(168,85,247,.15);color:#e2e8f0;padding:.5rem .8rem;border-radius:10px;font-size:.85rem}
+.search input:focus{outline:none;border-color:#a855f7}
+</style>
+</head>
+<body>
+<div class="header"><h1>妖怪図鑑</h1><div class="subtitle">日本の不思議な存在たち</div></div>
+<div class="search"><input type="text" id="searchInput" placeholder="妖怪を検索..." oninput="filterYokai()"></div>
+<div class="tabs" id="tabs"></div>
+<div class="collection-bar"><span id="collectCount">収集: 0/20</span><div class="progress"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div>
+<div class="grid" id="grid"></div>
+<div id="overlay"></div>
+<script>
+const YOKAI=[
+  {name:'河童',romaji:'Kappa',emoji:'🥒',cat:'水',rarity:'common',desc:'川や池に棲む妖怪。頭の皿に水を蓄え、力の源としている。相撲が大好きで、きゅうりの好物で知られる。礼儀正しく、お辞儀をすると皿の水がこぼれて弱くなる。',traits:['水辺','相撲好き','きゅうり']},
+  {name:'天狗',romaji:'Tengu',emoji:'👺',cat:'山',rarity:'rare',desc:'山に棲む強力な妖怪。赤い顔と長い鼻、翼を持つ。武芸の達人で、源義経に剣術を教えたという伝説がある。傲慢な者を懲らしめる。',traits:['山岳','武芸','飛行']},
+  {name:'雪女',romaji:'Yuki-onna',emoji:'❄️',cat:'山',rarity:'rare',desc:'雪の降る夜に現れる美しい女性の妖怪。白い肌と凍てつく息を持つ。旅人を凍えさせることもあるが、人間の男性と恋に落ちる物語も多い。',traits:['雪','美女','冬']},
+  {name:'狐',romaji:'Kitsune',emoji:'🦊',cat:'森',rarity:'uncommon',desc:'年を経た狐が変化の術を身につけた妖怪。人間に化けて人々を騙すが、稲荷神の使いとしても崇められる。尻尾の数が多いほど強力。',traits:['変化','狡猾','稲荷']},
+  {name:'座敷童子',romaji:'Zashiki-warashi',emoji:'👶',cat:'家',rarity:'uncommon',desc:'家に住み着く子供の姿をした妖怪。この妖怪がいる家は繁栄し、去ると衰退するという。赤い顔をした5-6歳の子供の姿で現れる。',traits:['幸運','子供','家守']},
+  {name:'ぬりかべ',romaji:'Nurikabe',emoji:'🧱',cat:'道',rarity:'common',desc:'夜道を歩いていると突然目の前に現れる見えない壁の妖怪。通せんぼして旅人を困らせる。下の方を棒で叩くと消えるという。',traits:['夜道','壁','いたずら']},
+  {name:'一反木綿',romaji:'Ittan-momen',emoji:'🏳️',cat:'空',rarity:'uncommon',desc:'空を飛ぶ白い布の妖怪。鹿児島県に伝わる。夜に飛んできて人の顔に巻きつき、窒息させることもある。',traits:['飛行','布','夜']},
+  {name:'化け猫',romaji:'Bakeneko',emoji:'🐱',cat:'家',rarity:'common',desc:'長年生きた猫が妖力を得た妖怪。人の言葉を話し、二本足で歩くことができる。死者を操ったり、人に化けたりする能力を持つ。',traits:['変化','猫','長寿']},
+  {name:'鬼',romaji:'Oni',emoji:'👹',cat:'山',rarity:'uncommon',desc:'角と牙を持つ恐ろしい妖怪。赤鬼と青鬼が有名。金棒を持ち、地獄で亡者を責めるとされる。節分で豆をまいて追い払う。',traits:['金棒','地獄','節分']},
+  {name:'ろくろ首',romaji:'Rokurokubi',emoji:'🦒',cat:'家',rarity:'common',desc:'夜になると首が伸びる妖怪。普段は普通の人間として暮らしているが、眠っている間に首だけがするすると伸びて徘徊する。',traits:['首','夜','人間']},
+  {name:'からかさ小僧',romaji:'Karakasa-kozou',emoji:'☂️',cat:'家',rarity:'common',desc:'古くなった傘が妖怪化したもの。一つ目で一本足、長い舌を出してぴょんぴょん跳ねる。付喪神の一種。',traits:['付喪神','一つ目','傘']},
+  {name:'九尾の狐',romaji:'Kyubi no Kitsune',emoji:'🦊',cat:'森',rarity:'legendary',desc:'九本の尻尾を持つ最強の妖狐。絶世の美女・玉藻前に化けて国を滅ぼそうとした伝説がある。殺生石として那須に残る。',traits:['九尾','玉藻前','最強']},
+  {name:'海坊主',romaji:'Umibozu',emoji:'🌊',cat:'水',rarity:'rare',desc:'海に現れる巨大な坊主頭の妖怪。嵐の夜に船の前に立ちはだかり、柄杓を要求する。底の抜けた柄杓を渡さないと船が沈む。',traits:['海','巨大','嵐']},
+  {name:'小豆洗い',romaji:'Azukiarai',emoji:'🫘',cat:'水',rarity:'common',desc:'川のほとりで小豆を洗う音を立てる妖怪。「小豆洗おうか、人取って食おうか」と歌うが、実際に襲ってくることはない。',traits:['川','小豆','音']},
+  {name:'百目鬼',romaji:'Dodomeki',emoji:'👁️',cat:'道',rarity:'rare',desc:'腕に無数の目を持つ女性の妖怪。盗みを働いた女性の腕に鳥の目が現れたという伝説から生まれた。百の目で全てを見通す。',traits:['百目','女性','因果']},
+  {name:'件',romaji:'Kudan',emoji:'🐮',cat:'山',rarity:'legendary',desc:'人の顔を持つ牛の妖怪。生まれてすぐに予言を語り、数日で死ぬという。その予言は必ず的中するため、お札に描かれた。',traits:['予言','牛','真実']},
+  {name:'鎌鼬',romaji:'Kamaitachi',emoji:'🌪️',cat:'空',rarity:'uncommon',desc:'旋風と共に現れるイタチの妖怪。三匹一組で、一匹目が転ばせ、二匹目が切り、三匹目が薬を塗る。痛みを感じない不思議な傷を残す。',traits:['風','三匹','鎌']},
+  {name:'玉藻前',romaji:'Tamamo-no-Mae',emoji:'👸',cat:'森',rarity:'legendary',desc:'九尾の狐が化けた絶世の美女。鳥羽天皇に仕え、その美貌と知識で信頼を得たが、正体を暴かれ那須野で退治された。',traits:['美女','狐','伝説']},
+  {name:'がしゃどくろ',romaji:'Gashadokuro',emoji:'💀',cat:'道',rarity:'legendary',desc:'戦死者や飢餓で死んだ者の怨念が集まってできた巨大な骸骨の妖怪。深夜に現れ、歩く人を襲って頭から噛み砕く。',traits:['巨大','骸骨','怨念']},
+  {name:'猫又',romaji:'Nekomata',emoji:'😺',cat:'山',rarity:'rare',desc:'尻尾が二又に分かれた年老いた猫の妖怪。化け猫よりも強力で、山に棲んで人を食らうこともある。死者を踊らせる力を持つ。',traits:['猫','二尾','山']}
+];
+const CATS=['全て','水','山','森','家','道','空'];
+let collected=new Set(JSON.parse(localStorage.getItem('yokai-collected')||'[]'));
+let currentCat='全て',searchQuery='';
+function save(){localStorage.setItem('yokai-collected',JSON.stringify([...collected]))}
+function renderTabs(){document.getElementById('tabs').innerHTML=CATS.map(c=>`<div class="tab${c===currentCat?' active':''}" onclick="setCat('${c}')">${c}</div>`).join('')}
+function setCat(c){currentCat=c;renderTabs();renderGrid()}
+function filterYokai(){searchQuery=document.getElementById('searchInput').value.toLowerCase();renderGrid()}
+function getFiltered(){return YOKAI.filter(y=>(currentCat==='全て'||y.cat===currentCat)&&(searchQuery===''||y.name.includes(searchQuery)||y.romaji.toLowerCase().includes(searchQuery)))}
+function rarityClass(r){return'r-'+r}
+function rarityName(r){return{common:'普通',uncommon:'珍しい',rare:'希少',legendary:'伝説'}[r]}
+function renderGrid(){const list=getFiltered();document.getElementById('grid').innerHTML=list.map((y,i)=>{const idx=YOKAI.indexOf(y);const unlocked=collected.has(idx);return`<div class="yokai-card${unlocked?'':' locked'}" onclick="showDetail(${idx})"><div class="rarity ${rarityClass(y.rarity)}">${rarityName(y.rarity)}</div><div class="emoji">${unlocked?y.emoji:'❓'}</div><div class="name">${unlocked?y.name:'？？？'}</div><div class="type">${y.cat}</div></div>`}).join('');updateCollection()}
+function updateCollection(){const n=collected.size;document.getElementById('collectCount').textContent=`収集: ${n}/${YOKAI.length}`;document.getElementById('progressFill').style.width=(n/YOKAI.length*100)+'%'}
+function showDetail(idx){const y=YOKAI[idx];const unlocked=collected.has(idx);document.getElementById('overlay').innerHTML=`<div class="detail-overlay" onclick="if(event.target===this)closeDetail()"><div class="detail-card"><button class="close" onclick="closeDetail()">✕</button><div class="emoji">${unlocked?y.emoji:'❓'}</div><h2>${unlocked?y.name:'？？？'}</h2><div class="romaji">${unlocked?y.romaji:''}</div>${unlocked?`<div class="desc">${y.desc}</div><div class="meta">${y.traits.map(t=>`<span class="meta-tag">${t}</span>`).join('')}</div><button class="collect-btn collected">収集済み ✓</button>`:`<div class="desc">この妖怪はまだ発見されていません。「発見する」ボタンで図鑑に登録しよう！</div><button class="collect-btn" onclick="collectYokai(${idx})">発見する！</button>`}</div></div>`}
+function collectYokai(idx){collected.add(idx);save();showDetail(idx);renderGrid()}
+function closeDetail(){document.getElementById('overlay').innerHTML=''}
+renderTabs();renderGrid();
+</script>
+</body>
+</html>
