@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する妖怪図鑑アプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/yokai-zukan/
+
+## ライセンス
+
+[MIT License](LICENSE)
